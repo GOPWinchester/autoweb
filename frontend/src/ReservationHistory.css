@@ -1,0 +1,184 @@
+.reservation-history {
+    font-family: 'Vazir', sans-serif;
+}
+
+.reservation-history-content {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    flex: 1;
+}
+
+.reservation-history-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.reservation-history-heading h1 {
+    margin: 0;
+    color: #1e40af;
+    font-size: 24px;
+}
+
+.reservation-history-back {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #bcd4fc;
+    border-radius: 50%;
+    background: #fff;
+    color: #1e40af;
+    cursor: pointer;
+}
+
+.reservation-history-back:hover {
+    background: #e8f1ff;
+}
+
+.reservation-history-back svg {
+    width: 18px;
+    height: 18px;
+}
+
+.reservation-history-back:focus-visible,
+.reservation-history-scroll:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+.reservation-history-scroll,
+.reservation-history-empty {
+    border: 1px solid #bcd4fc;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.reservation-history-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-color: #a0bdef #edf4ff;
+    scrollbar-width: thin;
+    box-shadow: 0 3px 12px rgba(30, 64, 175, 0.05);
+}
+
+.reservation-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 14px;
+}
+
+.reservation-history-table th,
+.reservation-history-table td {
+    padding: 13px 14px;
+    text-align: start;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.reservation-history-table th {
+    background: #e8f1ff;
+    color: #173b8c;
+    font-size: 13px;
+}
+
+.reservation-history-table th:first-child {
+    width: 16%;
+}
+
+.reservation-history-table th:nth-child(3) {
+    width: 26%;
+}
+
+.reservation-history-table th:last-child {
+    width: 17%;
+}
+
+.reservation-history-table tbody tr + tr {
+    border-top: 1px solid #e7effb;
+}
+
+.reservation-history-code,
+.reservation-history-table time,
+.reservation-history-amount {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.reservation-history-code {
+    color: #173b8c;
+}
+
+.reservation-history-amount {
+    color: #1e40af;
+    font-weight: 700;
+}
+
+.reservation-history-meal,
+.reservation-history-cancelled {
+    display: block;
+    margin-top: 3px;
+    color: #52657e;
+    font-size: 12px;
+}
+
+.reservation-history-empty {
+    margin: 0;
+    padding: 20px;
+    color: #52657e;
+    font-size: 14px;
+    text-align: center;
+}
+
+.reservation-history-scroll-note {
+    display: none;
+    margin: 7px 0 0;
+    color: #52657e;
+    font-size: 12px;
+}
+
+/* تبلت */
+@media (max-width: 768px) {
+    .reservation-history-table th,
+    .reservation-history-table td {
+        padding: 11px 9px;
+    }
+}
+
+/* نمایش افقی جدول در صفحه‌های باریک */
+@media (max-width: 600px) {
+    .reservation-history-table {
+        min-width: 575px;
+        font-size: 13px;
+    }
+
+    .reservation-history-scroll-note {
+        display: block;
+    }
+}
+
+/* موبایل */
+@media (max-width: 520px) {
+    .reservation-history-heading {
+        margin-bottom: 15px;
+    }
+
+    .reservation-history-heading h1 {
+        font-size: 21px;
+    }
+}
+
+@media (pointer: coarse) {
+    .reservation-history-back::after {
+        position: absolute;
+        inset: -4px;
+        content: '';
+    }
+}

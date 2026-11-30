@@ -1,0 +1,346 @@
+
+.role-dashboard {
+    min-height: 100vh;
+    width: 100%;
+    padding: 20px 4% 12px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+
+    direction: rtl;
+    font-family: 'Vazir', sans-serif;
+    background: #f3f7fd;
+    color: #1e293b;
+}
+
+/* نوار آبی بالای صفحه */
+.role-topbar {
+    width: 100%;
+    min-height: 82px;
+    padding: 14px 25px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    background: linear-gradient(110deg, #2563eb, #1e40af);
+    color: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 5px 16px rgba(37, 99, 235, 0.14);
+}
+
+/* اطلاعات کاربر */
+.role-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.role-profile-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.role-profile-icon:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.role-profile-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.role-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.role-user-label,
+.role-position-label {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.role-user-name,
+.role-position-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+/* سمت کاربر */
+.role-position {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+/* محتوای صفحه */
+.role-content {
+    width: 100%;
+    max-width: 1100px;
+    margin: 25px auto 10px;
+    flex: 1;
+}
+
+.role-heading {
+    margin-bottom: 17px;
+}
+
+.role-heading h1 {
+    margin: 0 0 5px;
+    color: #1e40af;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.role-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* چیدمان ماژول‌ها */
+.role-modules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    direction: rtl;
+}
+
+/* باکس‌های ماژول */
+.role-module-card {
+    min-height: 132px;
+    padding: 13px 12px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    border: 1.5px solid #3b82f6;
+    border-radius: 15px;
+    background: #ffffff;
+    color: #1e40af;
+
+    font-family: 'Vazir', sans-serif;
+    cursor: pointer;
+
+    box-shadow: 0 3px 10px rgba(30, 64, 175, 0.05);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.role-module-card:hover {
+    transform: translateY(-3px);
+    background: #f8fbff;
+    border-color: #1d4ed8;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.13);
+}
+
+.role-module-card:focus-visible {
+    outline: 3px solid rgba(59, 130, 246, 0.35);
+    outline-offset: 3px;
+}
+
+/* آیکون ماژول */
+.role-module-icon {
+    width: 47px;
+    height: 47px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+    background: #e8f1ff;
+    color: #1d4ed8;
+
+    transition: all 0.2s ease;
+}
+
+.role-module-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke-width: 2;
+}
+
+.role-module-card:hover .role-module-icon {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+/* عنوان ماژول */
+.role-module-title {
+    color: #173b8c;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.8;
+    transition: color 0.2s ease;
+}
+
+.role-module-card:hover .role-module-title {
+    color: #1d4ed8;
+    font-weight: 800;
+}
+
+/* فوتر */
+.role-footer {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 12px;
+    padding: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    border-top: 1px solid #dbeafe;
+    color: #64748b;
+    font-size: 11px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.role-footer-divider {
+    color: #93c5fd;
+}
+
+/* تبلت */
+@media (max-width: 768px) {
+    .role-dashboard {
+        padding: 17px 3%;
+    }
+
+    .role-topbar {
+        padding: 13px 17px;
+    }
+
+    .role-modules {
+        gap: 14px;
+    }
+
+    .role-module-card {
+        min-height: 125px;
+    }
+}
+
+/* موبایل */
+@media (max-width: 520px) {
+    .role-dashboard {
+        padding: 13px 12px;
+    }
+
+    .role-topbar {
+        min-height: 75px;
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .role-profile {
+        gap: 8px;
+    }
+
+    .role-profile-icon {
+        width: 37px;
+        height: 37px;
+    }
+
+    .role-profile-icon svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    .role-user-label,
+    .role-position-label {
+        font-size: 10px;
+    }
+
+    .role-user-name,
+    .role-position-value {
+        font-size: 12px;
+    }
+
+    .role-position {
+        gap: 5px;
+    }
+
+    .role-content {
+        margin-top: 22px;
+    }
+
+    .role-heading h1 {
+        font-size: 17px;
+    }
+
+    .role-heading p {
+        font-size: 11px;
+    }
+
+    .role-modules {
+        gap: 12px;
+    }
+
+    .role-module-card {
+        min-height: 120px;
+        padding: 10px 6px;
+        gap: 9px;
+        border-radius: 12px;
+    }
+
+    .role-module-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .role-module-icon svg {
+        width: 23px;
+        height: 23px;
+    }
+
+    .role-module-title {
+        font-size: 12px;
+    }
+
+    .role-footer {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .role-topbar {
+        flex-wrap: wrap;
+    }
+
+    .role-position {
+        margin-right: auto;
+    }
+
+    .role-module-title {
+        font-size: 11px;
+    }
+}

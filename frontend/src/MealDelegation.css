@@ -1,0 +1,231 @@
+.meal-delegation {
+    font-family: 'Vazir', sans-serif;
+}
+
+.delegation-content {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    flex: 1;
+}
+
+.delegation-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.delegation-heading h1,
+.delegation-panel h2 {
+    color: #1e40af;
+    margin: 0;
+}
+
+.delegation-heading h1 {
+    font-size: 24px;
+}
+
+.delegation-panel h2 {
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.delegation-back {
+    display: grid;
+    place-items: center;
+    position: relative;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #bcd4fc;
+    border-radius: 50%;
+    background: #fff;
+    color: #1e40af;
+    cursor: pointer;
+}
+
+.delegation-back:hover {
+    background: #e8f1ff;
+}
+
+.delegation-back svg {
+    width: 18px;
+    height: 18px;
+}
+
+.delegation-grid,
+.delegation-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.delegation-grid {
+    align-items: start;
+    gap: 16px;
+}
+
+.delegation-panel {
+    min-width: 0;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #bcd4fc;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(30, 64, 175, .05);
+}
+
+.delegation-fields {
+    gap: 12px;
+}
+
+.delegation-fields label {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    color: #334864;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.delegation-number {
+    grid-column: 1 / -1;
+}
+
+.delegation-fields input,
+.delegation-fields select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px;
+    border: 1px solid #cbdcf5;
+    border-radius: 8px;
+    background: #fbfdff;
+    color: #1e293b;
+    font: inherit;
+    font-weight: 400;
+}
+
+.delegation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.delegation-actions button {
+    width: auto;
+    min-width: 84px;
+    min-height: 44px;
+    height: auto;
+    padding: 8px 14px;
+    font-family: inherit;
+}
+
+.delegation-cancel {
+    border: 1px solid #bcd4fc;
+    border-radius: 10px;
+    background: #fff;
+    color: #1e40af;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.delegation-danger {
+    color: #a42131;
+    border-color: #f1bdc0;
+}
+
+.delegation-request {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e7effb;
+    font-size: 14px;
+}
+
+.delegation-request dl {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.delegation-request dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+}
+
+.delegation-request dt,
+.delegation-empty {
+    color: #52657e;
+}
+
+.delegation-request dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+}
+
+.delegation-status,
+.delegation-error {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.delegation-status {
+    width: fit-content;
+    margin-top: 10px;
+    background: #eff5ff;
+    color: #1e40af;
+}
+
+.delegation-status[data-status='approved'] {
+    background: #eaf8ef;
+    color: #176445;
+}
+
+.delegation-status:is([data-status='cancelled'], [data-status='declined']),
+.delegation-error {
+    background: #fff0f0;
+    color: #a42131;
+}
+
+.delegation-error {
+    margin-bottom: 12px;
+}
+
+@media (max-width: 768px) {
+    .delegation-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .delegation-heading h1 {
+        font-size: 21px;
+    }
+
+    .delegation-panel {
+        padding: 14px;
+    }
+
+    .delegation-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .delegation-fields input,
+    .delegation-fields select {
+        font-size: 16px;
+    }
+}
+
+@media (pointer: coarse) {
+    .delegation-back::after {
+        position: absolute;
+        inset: -4px;
+        content: '';
+    }
+}

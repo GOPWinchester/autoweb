@@ -1,0 +1,445 @@
+
+/* تنظیمات عمومی پنل دانشجو */
+.student-dashboard {
+    min-height: 100vh;
+    width: 100%;
+    padding: 28px 4%;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+
+    direction: rtl;
+    font-family: 'Vazir', sans-serif;
+    background: #f3f7fd;
+    color: #1e293b;
+}
+
+.student-dashboard:where(:has(> .student-topbar)) {
+    padding: 20px 4% 12px;
+}
+
+/* نوار بالای صفحه */
+.student-topbar {
+    width: 100%;
+    min-height: 82px;
+    padding: 14px 25px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    background: linear-gradient(110deg, #2563eb, #1e40af);
+    color: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(37, 99, 235, 0.15);
+}
+
+/* اطلاعات پروفایل */
+.student-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.profile-icon:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.profile-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.student-info,
+.wallet-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.student-welcome,
+.wallet-label {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.student-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+/* کیف پول */
+.student-wallet {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.wallet-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.13);
+}
+
+.wallet-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.wallet-amount {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+/* محتوای اصلی */
+.student-content {
+    width: 100%;
+    max-width: 1100px;
+    margin: 25px auto 10px;
+    flex: 1;
+}
+
+.section-heading {
+    margin-bottom: 17px;
+}
+
+.section-heading h1 {
+    margin: 0 0 5px;
+    color: #1e40af;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.section-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* شبکه دو ستونه ماژول‌ها */
+.student-modules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    direction: rtl;
+}
+
+/* باکس‌های ماژول */
+.module-card {
+    min-height: 132px;
+    padding: 13px 12px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    border: 1.5px solid #3b82f6;
+    border-radius: 15px;
+    background: #ffffff;
+    color: #1e40af;
+
+    font-family: 'Vazir', sans-serif;
+    cursor: pointer;
+
+    box-shadow: 0 3px 12px rgba(30, 64, 175, 0.05);
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        background 0.22s ease,
+        border-color 0.22s ease;
+}
+
+.module-card:hover {
+    transform: translateY(-4px);
+    background: #f8fbff;
+    border-color: #1d4ed8;
+    box-shadow: 0 9px 22px rgba(37, 99, 235, 0.13);
+}
+
+.module-card:focus-visible {
+    outline: 3px solid rgba(59, 130, 246, 0.35);
+    outline-offset: 4px;
+}
+
+/* آیکون داخل باکس */
+.module-icon {
+    width: 47px;
+    height: 47px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #E8F1FF;
+    color: #1D4ED8;
+    transition: all 0.22s ease;
+}
+
+.module-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke-width: 2;
+}
+
+
+.module-card:hover .module-icon {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+/* عنوان ماژول */
+.module-title {
+    color: #173B8C;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.8;
+    transition: all 0.2s ease;
+}
+
+.module-card:hover .module-title {
+    font-weight: 800;
+    color: #1D4ED8;
+}
+
+/* پیام انتخاب */
+.module-notice {
+    color: #2563eb;
+    font-size: 13px;
+    text-align: center;
+}
+
+.module-notice:not(:empty) {
+    margin-top: 8px;
+}
+
+/* فوتر */
+.student-footer {
+    width: 100%;
+    min-height: 55px;
+    margin-top: 25px;
+    padding: 15px 10px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    border-top: 1px solid #dbeafe;
+    color: #64748b;
+    font-size: 12px;
+    text-align: center;
+}
+
+:where(.student-content) + .student-footer {
+    min-height: 42px;
+    margin-top: 12px;
+    padding: 10px;
+    gap: 10px;
+    font-size: 11px;
+}
+
+.footer-divider {
+    color: #93c5fd;
+}
+
+/* پنجره‌های دسکتاپ با ارتفاع کم */
+@media (min-width: 769px) and (max-height: 600px) {
+    .student-dashboard:where(:has(> .student-topbar)) {
+        padding-block: 14px 10px;
+    }
+
+    .student-content {
+        margin-block: 16px 8px;
+    }
+
+    .section-heading {
+        margin-bottom: 12px;
+    }
+
+    .student-modules {
+        row-gap: 12px;
+    }
+
+    .module-card {
+        min-height: 120px;
+    }
+
+    :where(.student-content) + .student-footer {
+        margin-top: 8px;
+    }
+}
+
+/* تبلت */
+@media (max-width: 768px) {
+    .student-dashboard {
+        padding: 20px 3%;
+    }
+
+    .student-dashboard:where(:has(> .student-topbar)) {
+        padding: 17px 3%;
+    }
+
+    .student-topbar {
+        padding: 13px 17px;
+    }
+
+    .student-modules {
+        gap: 14px;
+    }
+
+    .module-card {
+        min-height: 125px;
+    }
+}
+
+/* موبایل */
+@media (max-width: 520px) {
+    .student-dashboard {
+        padding: 14px 12px;
+    }
+
+    .student-dashboard:where(:has(> .student-topbar)) {
+        padding: 13px 12px;
+    }
+
+    .student-topbar {
+        min-height: 75px;
+        padding: 12px;
+        gap: 14px;
+        border-radius: 13px;
+    }
+
+    .student-profile {
+        gap: 8px;
+    }
+
+    .profile-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .profile-icon svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    .student-welcome,
+    .wallet-label {
+        font-size: 10px;
+    }
+
+    .student-name {
+        font-size: 12px;
+    }
+
+    .student-wallet {
+        gap: 7px;
+    }
+
+    .wallet-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+    }
+
+    .wallet-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .wallet-amount {
+        font-size: 11px;
+    }
+
+    .student-content {
+        margin-top: 22px;
+    }
+
+    .section-heading h1 {
+        font-size: 18px;
+    }
+
+    .section-heading p {
+        font-size: 12px;
+    }
+
+    .student-modules {
+        gap: 12px;
+    }
+
+    .module-card {
+        min-height: 120px;
+        padding: 10px 8px;
+        gap: 9px;
+        border-radius: 12px;
+    }
+
+    .module-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+    }
+
+    .module-icon svg {
+        width: 23px;
+        height: 23px;
+    }
+
+    .module-title {
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .student-footer {
+        font-size: 10px;
+        gap: 8px;
+    }
+}
+
+/* موبایل‌های خیلی کوچک */
+@media (max-width: 360px) {
+    .student-topbar {
+        flex-wrap: wrap;
+    }
+
+    .student-wallet {
+        margin-right: auto;
+    }
+
+    .module-title {
+        font-size: 11px;
+    }
+}

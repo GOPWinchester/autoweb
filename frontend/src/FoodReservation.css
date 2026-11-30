@@ -1,0 +1,329 @@
+.food-reservation {
+    font-family: 'Vazir', sans-serif;
+}
+
+.reservation-content {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    flex: 1;
+}
+
+.reservation-heading,
+.reservation-calendar-heading,
+.reservation-meal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.reservation-heading,
+.reservation-calendar-heading {
+    justify-content: space-between;
+}
+
+.reservation-heading {
+    align-items: flex-start;
+}
+
+.reservation-heading h1 {
+    color: #1e40af;
+    font-size: 24px;
+    margin-bottom: 4px;
+}
+
+.reservation-wallet,
+.reservation-muted {
+    color: #52657e;
+    font-size: 13px;
+}
+
+.reservation-wallet strong {
+    color: #1e40af;
+    white-space: nowrap;
+}
+
+.food-reservation button,
+.food-reservation select {
+    font-family: inherit;
+}
+
+.food-reservation button:focus-visible,
+.food-reservation select:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+.reservation-back {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #bcd4fc;
+    border-radius: 50%;
+    background: #fff;
+    color: #1e40af;
+    cursor: pointer;
+}
+
+.reservation-back:hover {
+    background: #e8f1ff;
+}
+
+.reservation-back svg {
+    width: 18px;
+    height: 18px;
+}
+
+.reservation-calendar,
+.reservation-meal {
+    border: 1px solid #bcd4fc;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.reservation-calendar {
+    margin-top: 20px;
+    padding: 16px;
+}
+
+.reservation-calendar-heading {
+    flex-wrap: wrap;
+}
+
+.reservation-weeks {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+    background: #eff5ff;
+}
+
+.reservation-weeks button,
+.reservation-days button {
+    color: #1e40af;
+    cursor: pointer;
+}
+
+.reservation-weeks button {
+    min-height: 36px;
+    padding: 5px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+}
+
+.reservation-weeks button[aria-pressed='true'] {
+    border-color: #dbeafe;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(30, 64, 175, 0.08);
+    font-weight: 700;
+}
+
+.reservation-days,
+.reservation-meals {
+    display: grid;
+    gap: 12px;
+}
+
+.reservation-days {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin-top: 12px;
+}
+
+.reservation-days button {
+    display: grid;
+    place-items: center;
+    gap: 4px;
+    min-height: 55px;
+    padding: 7px 4px;
+    border: 1px solid #dbeafe;
+    border-radius: 11px;
+    background: #fbfdff;
+}
+
+.reservation-days button span {
+    font-size: 12px;
+}
+
+.reservation-days button[aria-pressed='true'] {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #fff;
+}
+
+.reservation-date {
+    margin: 22px 0 12px;
+    color: #173b8c;
+    font-size: 18px;
+}
+
+.reservation-meals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.reservation-meal {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+    box-shadow: 0 3px 12px rgba(30, 64, 175, 0.05);
+}
+
+.reservation-meal-header {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e7effb;
+    color: #173b8c;
+}
+
+.reservation-meal-header h3 {
+    font-size: 16px;
+}
+
+.reservation-meal-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #e8f1ff;
+    color: #1d4ed8;
+}
+
+.reservation-meal-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.reservation-meal-details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.reservation-meal-details label {
+    display: grid;
+    gap: 5px;
+    color: #334864;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.reservation-meal-details select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 7px 8px;
+    border: 1px solid #cbdcf5;
+    border-radius: 8px;
+    background: #fbfdff;
+    color: #1e293b;
+}
+
+.reservation-meal-details select:disabled {
+    background: #f3f7fd;
+    color: #52657e;
+}
+
+.reservation-summary {
+    display: grid;
+    gap: 4px;
+    font-size: 14px;
+}
+
+.food-reservation .reservation-submit,
+.reservation-cancel {
+    width: 100%;
+    min-height: 43px;
+    margin-top: auto;
+}
+
+.reservation-cancel {
+    border: 1px solid #f1bdc0;
+    border-radius: 10px;
+    background: #fff;
+    color: #a42131;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.reservation-cancel:hover {
+    background: #fff0f0;
+}
+
+.reservation-confirmed,
+.reservation-error,
+.reservation-success {
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.reservation-confirmed,
+.reservation-success {
+    background: #eaf8ef;
+    color: #176445;
+}
+
+.reservation-error {
+    background: #fff0f0;
+    color: #a42131;
+}
+
+.reservation-success {
+    margin-bottom: 12px;
+}
+
+/* تبلت */
+@media (max-width: 768px) {
+    .reservation-calendar {
+        padding: 14px;
+    }
+
+    .reservation-days {
+        gap: 8px;
+    }
+
+    .reservation-meals {
+        grid-template-columns: 1fr;
+    }
+
+    .reservation-weeks button,
+    .reservation-meal-details select,
+    .food-reservation .reservation-submit,
+    .reservation-cancel {
+        min-height: 44px;
+    }
+}
+
+/* موبایل */
+@media (max-width: 520px) {
+    .reservation-heading h1 {
+        font-size: 21px;
+    }
+
+    .reservation-calendar {
+        padding: 12px;
+    }
+
+    .reservation-calendar-heading {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .reservation-weeks button {
+        flex: 1;
+    }
+
+    .reservation-days {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .reservation-meal-details select {
+        font-size: 16px;
+    }
+}
