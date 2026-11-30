@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { api } from './api.js';
 import { getReservationWeeks } from './reservationModel.js';
 import './MealDelegation.css';
 
@@ -9,7 +10,7 @@ const statusLabels = {
     pending: 'در انتظار تأیید نماینده',
     approved: 'تأیید شده',
     cancelled: 'لغو شده',
-    declined: 'رد شده'
+    declined: 'رد شده',
 };
 
 const dateFormatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
@@ -17,7 +18,7 @@ const dateFormatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-    timeZone: 'Asia/Tehran'
+    timeZone: 'Asia/Tehran',
 });
 
 function formatDate(date) {
@@ -25,12 +26,13 @@ function formatDate(date) {
 }
 
 function normalizeStudentNumber(value) {
-    return String(value ?? '').trim()
+    return String(value ?? '')
+        .trim()
         .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
         .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
 }
 
-function readRequests() {
+function readLocalRequests() {
     const requests = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
     return Array.isArray(requests) ? requests : [];
 }
@@ -48,7 +50,9 @@ function RequestCard({ request, incoming, onChangeStatus }) {
                 </div>
                 <div>
                     <dt>روز و تاریخ</dt>
-                    <dd><time dateTime={date}>{formatDate(date)}</time></dd>
+                    <dd>
+                        <time dateTime={date}>{formatDate(date)}</time>
+                    </dd>
                 </div>
                 <div>
                     <dt>وعدهٔ غذایی</dt>
@@ -95,7 +99,7 @@ function RequestCard({ request, incoming, onChangeStatus }) {
     );
 }
 
-export default function MealDelegation({ student, onBack }) {
+export default function MealDelegation({ student, useServerApi = false, onBack }) {
     const ownerNumber = normalizeStudentNumber(student.studentNumber);
     const ownerName = [student.firstName, student.lastName].filter(Boolean).join(' ');
     const [days] = useState(() => getReservationWeeks().weeks.flat());
@@ -104,28 +108,51 @@ export default function MealDelegation({ student, onBack }) {
     const [meal, setMeal] = useState('');
     const [studentNumber, setStudentNumber] = useState('');
     const [error, setError] = useState('');
+    const [submitting, setSubmitting] = useState(false);
 
     useEffect(() => {
-        function syncRequests() {
-            try {
-                setRequests(readRequests());
-            } catch {
-                setError('خواندن درخواست‌های نمایندگی امکان‌پذیر نیست.');
-            }
+        let active = true;
+        if (useServerApi) {
+            api.getDelegations()
+                .then((data) => {
+                    if (active) setRequests(data.requests || []);
+                })
+                .catch((err) => {
+                    if (active) setError(err.message);
+                });
+            return () => {
+                active = false;
+            };
         }
 
         function handleStorage(event) {
-            if (event.key === storageKey || event.key === null) syncRequests();
+            if (event.key === storageKey || event.key === null) {
+                try {
+                    setRequests(readLocalRequests());
+                } catch {
+                    setError('خواندن درخواست‌های نمایندگی امکان‌پذیر نیست.');
+                }
+            }
         }
 
         window.addEventListener('storage', handleStorage);
-        syncRequests();
-        return () => window.removeEventListener('storage', handleStorage);
-    }, []);
+        queueMicrotask(() => {
+            if (!active) return;
+            try {
+                setRequests(readLocalRequests());
+            } catch {
+                setError('خواندن درخواست‌های نمایندگی امکان‌پذیر نیست.');
+            }
+        });
+        return () => {
+            active = false;
+            window.removeEventListener('storage', handleStorage);
+        };
+    }, [useServerApi]);
 
-    function updateRequests(change) {
+    function updateLocalRequests(change) {
         try {
-            const current = readRequests();
+            const current = readLocalRequests();
             const next = change(current);
             localStorage.setItem(storageKey, JSON.stringify(next));
             setRequests(next);
@@ -144,7 +171,7 @@ export default function MealDelegation({ student, onBack }) {
         setError('');
     }
 
-    function submitRequest(event) {
+    async function submitRequest(event) {
         event.preventDefault();
         const representativeNumber = normalizeStudentNumber(studentNumber);
 
@@ -163,39 +190,71 @@ export default function MealDelegation({ student, onBack }) {
             return;
         }
 
-        const saved = updateRequests((current) => {
-            const alreadyAssigned = current.some((request) =>
-                request.ownerNumber === ownerNumber &&
-                request.date === date &&
-                request.meal === meal &&
-                ['pending', 'approved'].includes(request.status)
+        if (useServerApi) {
+            setSubmitting(true);
+            setError('');
+            try {
+                const data = await api.createDelegation({ date, meal, representativeNumber });
+                setRequests((prev) => [data.request, ...prev]);
+                resetForm();
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setSubmitting(false);
+            }
+            return;
+        }
+
+        const saved = updateLocalRequests((current) => {
+            const alreadyAssigned = current.some(
+                (request) =>
+                    request.ownerNumber === ownerNumber &&
+                    request.date === date &&
+                    request.meal === meal &&
+                    ['pending', 'approved'].includes(request.status)
             );
 
             if (alreadyAssigned) {
                 throw new Error('برای این وعده یک درخواست فعال وجود دارد.');
             }
 
-            return [{
-                id: crypto.randomUUID(),
-                ownerNumber,
-                ownerName,
-                representativeNumber,
-                date,
-                meal,
-                status: 'pending'
-            }, ...current];
+            return [
+                {
+                    id: crypto.randomUUID(),
+                    ownerNumber,
+                    ownerName,
+                    representativeNumber,
+                    date,
+                    meal,
+                    status: 'pending',
+                },
+                ...current,
+            ];
         });
 
         if (saved) resetForm();
     }
 
-    function changeStatus(id, nextStatus) {
-        updateRequests((current) => {
+    async function changeStatus(id, nextStatus) {
+        if (useServerApi) {
+            setError('');
+            try {
+                const data = await api.updateDelegation(id, nextStatus);
+                setRequests((prev) => prev.map((item) => (item.id === id ? data.request : item)));
+            } catch (err) {
+                setError(err.message);
+            }
+            return;
+        }
+
+        updateLocalRequests((current) => {
             const request = current.find((item) => item.id === id);
-            const ownerCanCancel = nextStatus === 'cancelled' &&
+            const ownerCanCancel =
+                nextStatus === 'cancelled' &&
                 request?.ownerNumber === ownerNumber &&
                 ['pending', 'approved'].includes(request?.status);
-            const representativeCanRespond = ['approved', 'declined'].includes(nextStatus) &&
+            const representativeCanRespond =
+                ['approved', 'declined'].includes(nextStatus) &&
                 request?.representativeNumber === ownerNumber &&
                 request?.status === 'pending';
 
@@ -204,9 +263,7 @@ export default function MealDelegation({ student, onBack }) {
                 throw new Error('وضعیت درخواست تغییر کرده و این عملیات دیگر امکان‌پذیر نیست.');
             }
 
-            return current.map((item) =>
-                item.id === id ? { ...item, status: nextStatus } : item
-            );
+            return current.map((item) => (item.id === id ? { ...item, status: nextStatus } : item));
         });
     }
 
@@ -225,15 +282,25 @@ export default function MealDelegation({ student, onBack }) {
                         aria-label="بازگشت به منوی اصلی"
                         title="بازگشت به منوی اصلی"
                     >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                            aria-hidden="true">
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
                             <path d="M19 12H5m7-7-7 7 7 7" />
                         </svg>
                     </button>
                 </header>
 
-                {error && <p className="delegation-error" role="alert">{error}</p>}
+                {error && (
+                    <p className="delegation-error" role="alert">
+                        {error}
+                    </p>
+                )}
 
                 <div className="delegation-grid">
                     <section className="delegation-panel" aria-labelledby="assign-delegate">
@@ -243,7 +310,11 @@ export default function MealDelegation({ student, onBack }) {
                             <div className="delegation-fields">
                                 <label>
                                     تاریخ
-                                    <select value={date} onChange={(event) => setDate(event.target.value)} required>
+                                    <select
+                                        value={date}
+                                        onChange={(event) => setDate(event.target.value)}
+                                        required
+                                    >
                                         <option value="">انتخاب تاریخ</option>
                                         {days.map((day) => (
                                             <option key={day.id} value={day.id}>
@@ -255,10 +326,16 @@ export default function MealDelegation({ student, onBack }) {
 
                                 <label>
                                     وعدهٔ غذایی
-                                    <select value={meal} onChange={(event) => setMeal(event.target.value)} required>
+                                    <select
+                                        value={meal}
+                                        onChange={(event) => setMeal(event.target.value)}
+                                        required
+                                    >
                                         <option value="">انتخاب وعده</option>
                                         {mealOptions.map((option) => (
-                                            <option key={option} value={option}>{option}</option>
+                                            <option key={option} value={option}>
+                                                {option}
+                                            </option>
                                         ))}
                                     </select>
                                 </label>
@@ -270,21 +347,32 @@ export default function MealDelegation({ student, onBack }) {
                                         inputMode="numeric"
                                         value={studentNumber}
                                         onChange={(event) => setStudentNumber(event.target.value)}
+                                        placeholder="مثلاً 401654321"
                                         required
                                     />
                                 </label>
                             </div>
 
                             <div className="delegation-actions">
-                                <button className="login-button" type="submit">تأیید</button>
-                                <button className="delegation-cancel" type="button" onClick={resetForm}>
+                                <button className="login-button" type="submit" disabled={submitting}>
+                                    {submitting ? 'در حال ثبت...' : 'تأیید'}
+                                </button>
+                                <button
+                                    className="delegation-cancel"
+                                    type="button"
+                                    onClick={resetForm}
+                                >
                                     لغو
                                 </button>
                             </div>
                         </form>
 
                         {outgoing.map((request) => (
-                            <RequestCard key={request.id} request={request} onChangeStatus={changeStatus} />
+                            <RequestCard
+                                key={request.id}
+                                request={request}
+                                onChangeStatus={changeStatus}
+                            />
                         ))}
                     </section>
 

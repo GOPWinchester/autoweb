@@ -120,6 +120,29 @@
     white-space: nowrap;
 }
 
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.topbar-logout {
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.topbar-logout:hover {
+    background: rgba(255, 255, 255, 0.26);
+}
+
 /* محتوای اصلی */
 .student-content {
     width: 100%;

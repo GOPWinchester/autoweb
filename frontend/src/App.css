@@ -201,6 +201,74 @@ body {
     color: #218653;
 }
 
+.form-message.error {
+    color: #c62828;
+}
+
+.auth-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    padding: 4px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    background: #eff5ff;
+}
+
+.auth-tabs button {
+    min-height: 38px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #344c68;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-tabs button.active {
+    background: #ffffff;
+    color: #245b9d;
+    box-shadow: 0 2px 6px rgba(36, 91, 157, 0.1);
+}
+
+.demo-accounts {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #e8eff8;
+}
+
+.demo-accounts-title {
+    font-size: 11px;
+    color: #64748b;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.demo-account-chips {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+}
+
+.demo-account-chips button {
+    padding: 7px 8px;
+    border: 1px solid #dce6f1;
+    border-radius: 8px;
+    background: #f8fbff;
+    color: #245b9d;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.demo-account-chips button:hover {
+    background: #edf5ff;
+    border-color: #93c5fd;
+}
+
 @media (max-width: 768px) {
     .login-card {
         max-width: 420px;

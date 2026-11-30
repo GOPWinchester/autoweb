@@ -1,9 +1,16 @@
-
-import { useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useState } from 'react';
 import FoodReservation from './FoodReservation.jsx';
 import ReservationHistory from './ReservationHistory.jsx';
 import MealDelegation from './MealDelegation.jsx';
-import { availableBalance, bookingReducer, formatToman, initialBooking } from './reservationModel.js';
+import WalletCharge from './WalletCharge.jsx';
+import { api, getAuthToken } from './api.js';
+import {
+    availableBalance,
+    bookingReducer,
+    diningHalls as defaultHalls,
+    formatToman,
+    initialBooking,
+} from './reservationModel.js';
 import './StudentDashboard.css';
 
 const modules = [
@@ -11,8 +18,6 @@ const modules = [
     { id: 'wallet-charge', title: 'شارژ کیف پول', icon: 'wallet' },
     { id: 'reservation-history', title: 'تاریخچه رزرو', icon: 'history' },
     { id: 'food-representative', title: 'نماینده دریافت غذا', icon: 'users' },
-    
-   
 ];
 
 function ModuleIcon({ type }) {
@@ -44,18 +49,6 @@ function ModuleIcon({ type }) {
                 <path d="M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .8 3 2.7 3 5" />
             </>
         ),
-        message: (
-            <>
-                <path d="M4 4h16v13H9l-5 4V4Z" />
-                <path d="M8 9h8M8 13h5" />
-            </>
-        ),
-        file: (
-            <>
-                <path d="M6 3h8l4 4v14H6z" />
-                <path d="M14 3v5h5M9 12h6M9 16h6" />
-            </>
-        )
     };
 
     return (
@@ -76,71 +69,207 @@ function ModuleIcon({ type }) {
 function StudentDashboard({
     student = {},
     onModuleSelect,
-    onProfileClick
+    onProfileClick,
+    onBalanceChange,
+    onLogout,
+    previewOnly = false,
 }) {
+    const useServerApi = !previewOnly && Boolean(getAuthToken());
     const [notice, setNotice] = useState('');
     const [activeModule, setActiveModule] = useState(null);
     const [booking, dispatchBooking] = useReducer(bookingReducer, initialBooking);
+
+    const [serverBalance, setServerBalance] = useState(Number(student.walletBalance ?? 0));
+    const [serverSchedule, setServerSchedule] = useState(null);
+    const [serverHalls, setServerHalls] = useState(defaultHalls);
+    const [serverReservations, setServerReservations] = useState({});
+    const [serverHistory, setServerHistory] = useState([]);
+    const [serverFeedback, setServerFeedback] = useState(null);
+    const [loadingSchedule, setLoadingSchedule] = useState(useServerApi);
 
     const firstName = student.firstName || 'نام';
     const lastName = student.lastName || 'نام خانوادگی';
     const walletBalance = Number(student.walletBalance ?? 0);
 
-    const balance = availableBalance(walletBalance, booking.reservations);
+    const syncBalance = useCallback(
+        (nextBalance) => {
+            setServerBalance(nextBalance);
+            onBalanceChange?.(nextBalance);
+        },
+        [onBalanceChange]
+    );
 
-   const handleModuleClick = (module) => {
-     if (
-        module.id === 'food-reservation' ||
-        module.id === 'reservation-history' ||
-        module.id === 'food-representative'
-    ) {
+    const applyScheduleData = useCallback(
+        (data) => {
+            syncBalance(data.walletBalance);
+            setServerHalls(data.diningHalls || defaultHalls);
+            setServerSchedule(data.scheduleByDay || {});
+            setServerReservations(data.reservations || {});
+            setServerHistory(data.history || []);
+        },
+        [syncBalance]
+    );
+
+    const loadSchedule = useCallback(async () => {
+        if (!useServerApi) return;
+        setLoadingSchedule(true);
+        try {
+            applyScheduleData(await api.getSchedule());
+        } catch (err) {
+            setNotice(err.message);
+        } finally {
+            setLoadingSchedule(false);
+        }
+    }, [useServerApi, applyScheduleData]);
+
+    useEffect(() => {
+        if (!useServerApi) return undefined;
+        let active = true;
+        api.getSchedule()
+            .then((data) => {
+                if (active) applyScheduleData(data);
+            })
+            .catch((err) => {
+                if (active) setNotice(err.message);
+            })
+            .finally(() => {
+                if (active) setLoadingSchedule(false);
+            });
+        return () => {
+            active = false;
+        };
+    }, [useServerApi, applyScheduleData]);
+
+    const balance = useServerApi
+        ? serverBalance
+        : availableBalance(walletBalance, booking.reservations);
+
+    const handleServerReserve = async ({ key, meal, food, hall, mealDate }) => {
+        setServerFeedback(null);
+        try {
+            const data = await api.createReservation({
+                mealDate,
+                mealType: meal.id,
+                foodId: food.id,
+                hallId: hall.id,
+            });
+            syncBalance(data.walletBalance);
+            setServerReservations((prev) => ({ ...prev, [key]: data.reservation }));
+            setServerHistory((prev) => [data.reservation, ...prev]);
+            setServerSchedule((prev) => {
+                if (!prev?.[mealDate]) return prev;
+                return {
+                    ...prev,
+                    [mealDate]: prev[mealDate].map((m) =>
+                        m.id !== meal.id
+                            ? m
+                            : {
+                                  ...m,
+                                  foods: m.foods.map((f) =>
+                                      f.id !== food.id
+                                          ? f
+                                          : { ...f, stock: { ...f.stock, [hall.id]: data.remainingStock } }
+                                  ),
+                              }
+                    ),
+                };
+            });
+            setServerFeedback({ key, status: 'success', message: data.message });
+        } catch (err) {
+            setServerFeedback({ key, status: 'error', message: err.message });
+        }
+    };
+
+    const handleServerCancel = async (key) => {
+        const reservation = serverReservations[key];
+        if (!reservation) return;
+        setServerFeedback(null);
+        try {
+            const data = await api.cancelReservation(reservation.code);
+            syncBalance(data.walletBalance);
+            setServerReservations((prev) => {
+                const next = { ...prev };
+                delete next[key];
+                return next;
+            });
+            setServerHistory((prev) =>
+                prev.map((item) => (item.code === reservation.code ? data.reservation : item))
+            );
+            setServerFeedback({ key, status: 'success', message: data.message });
+            loadSchedule();
+        } catch (err) {
+            setServerFeedback({ key, status: 'error', message: err.message });
+        }
+    };
+
+    const handleModuleClick = (module) => {
         setNotice('');
         setActiveModule(module.id);
-    } else {
-        setNotice(`بخش «${module.title}» انتخاب شد.`);
+        onModuleSelect?.(module.id);
+    };
+
+    if (activeModule === 'wallet-charge') {
+        return (
+            <WalletCharge
+                balance={balance}
+                onBalanceUpdate={syncBalance}
+                onBack={() => setActiveModule(null)}
+            />
+        );
     }
 
-    onModuleSelect?.(module.id);
-};
+    if (activeModule === 'food-representative') {
+        return (
+            <MealDelegation
+                student={student}
+                useServerApi={useServerApi}
+                onBack={() => setActiveModule(null)}
+            />
+        );
+    }
 
-if (activeModule === 'food-representative') {
-    return (
-        <MealDelegation
-            student={student}
-            onBack={() => setActiveModule(null)}
-        />
-    );
-}
+    if (activeModule === 'reservation-history') {
+        return (
+            <ReservationHistory
+                reservations={useServerApi ? serverHistory : booking.history}
+                onBack={() => setActiveModule(null)}
+            />
+        );
+    }
 
-if (activeModule === 'reservation-history') {
-    return (
-        <ReservationHistory
-            reservations={booking.history}
-            onBack={() => setActiveModule(null)}
-        />
-    );
-}
+    if (activeModule === 'food-reservation') {
+        return (
+            <FoodReservation
+                walletBalance={walletBalance}
+                balance={balance}
+                booking={
+                    useServerApi
+                        ? {
+                              reservations: serverReservations,
+                              history: serverHistory,
+                              feedback: serverFeedback,
+                          }
+                        : booking
+                }
+                scheduleByDay={useServerApi ? serverSchedule : null}
+                halls={useServerApi ? serverHalls : defaultHalls}
+                loading={useServerApi ? loadingSchedule : false}
+                dispatch={dispatchBooking}
+                onReserveApi={useServerApi ? handleServerReserve : null}
+                onCancelApi={useServerApi ? handleServerCancel : null}
+                onClearFeedbackApi={useServerApi ? () => setServerFeedback(null) : null}
+                onBack={() => {
+                    if (useServerApi) setServerFeedback(null);
+                    else dispatchBooking({ type: 'clear-feedback' });
+                    setActiveModule(null);
+                }}
+            />
+        );
+    }
 
-if (activeModule === 'food-reservation') {
-    return (
-        <FoodReservation
-            walletBalance={walletBalance}
-            balance={balance}
-            booking={booking}
-            dispatch={dispatchBooking}
-            onBack={() => {
-                dispatchBooking({ type: 'clear-feedback' });
-                setActiveModule(null);
-            }}
-        />
-    );
-}
     return (
         <main className="student-dashboard">
-
-            {/* نوار اطلاعات دانشجو و کیف پول */}
             <header className="student-topbar">
-
                 <div className="student-profile">
                     <button
                         type="button"
@@ -163,51 +292,50 @@ if (activeModule === 'food-reservation') {
                     </button>
 
                     <div className="student-info">
-                        <span className="student-welcome">
-                            دانشجوی گرامی
-                        </span>
+                        <span className="student-welcome">دانشجوی گرامی</span>
                         <span className="student-name">
                             {firstName} {lastName}
                         </span>
                     </div>
                 </div>
 
-                <div className="student-wallet">
-                    <div className="wallet-icon">
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <rect x="2.5" y="5" width="19" height="15" rx="2" />
-                            <path d="M2.5 9h19M16 14h2" />
-                            <path d="M5 5V3h14" />
-                        </svg>
+                <div className="topbar-actions">
+                    <div className="student-wallet">
+                        <div className="wallet-icon">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <rect x="2.5" y="5" width="19" height="15" rx="2" />
+                                <path d="M2.5 9h19M16 14h2" />
+                                <path d="M5 5V3h14" />
+                            </svg>
+                        </div>
+
+                        <div className="wallet-info">
+                            <span className="wallet-label">موجودی کیف پول</span>
+                            <span className="wallet-amount">{formatToman(balance)}</span>
+                        </div>
                     </div>
 
-                    <div className="wallet-info">
-                        <span className="wallet-label">
-                            موجودی کیف پول
-                        </span>
-                        <span className="wallet-amount">
-                            {formatToman(balance)}
-                        </span>
-                    </div>
+                    {onLogout && (
+                        <button type="button" className="topbar-logout" onClick={onLogout}>
+                            خروج
+                        </button>
+                    )}
                 </div>
-
             </header>
 
-            {/* عنوان بخش اصلی */}
             <section className="student-content">
                 <div className="section-heading">
                     <h1>خدمات دانشجویی</h1>
                     <p>برای استفاده از خدمات، بخش موردنظر را انتخاب کنید.</p>
                 </div>
 
-                {/* شش ماژول اصلی */}
                 <div className="student-modules">
                     {modules.map((module) => (
                         <button
@@ -220,26 +348,21 @@ if (activeModule === 'food-reservation') {
                                 <ModuleIcon type={module.icon} />
                             </span>
 
-                            <span className="module-title">
-                                {module.title}
-                            </span>
+                            <span className="module-title">{module.title}</span>
                         </button>
                     ))}
                 </div>
 
-                {/* پیام انتخاب ماژول */}
                 <p className="module-notice" role="status">
                     {notice}
                 </p>
             </section>
 
-            {/* فوتر */}
             <footer className="student-footer">
                 <span>سامانه اتوماسیون تغذیه</span>
                 <span className="footer-divider">|</span>
                 <span>تمامی حقوق محفوظ است.</span>
             </footer>
-
         </main>
     );
 }
